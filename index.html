@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BORAH Library — Refugio Nocturno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0d14;
+      --bg-elevated: #17141f;
+      --card: #1d1927;
+      --border: rgba(205, 180, 219, 0.16);
+      --text: #f3eff7;
+      --text-muted: #b5a8c4;
+      --accent: #c9b1e3;
+      --accent-strong: #a78bfa;
+      --accent-pink: #f2b5d4;
+      --accent-gold: #e6d5b8;
+      --accent-ink: #171220;
+      --danger: #f28482;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --nav-h: 68px;
+      --header-h: 66px;
+    }
+    [data-theme="magic"] { --bg: #110d1b; --bg-elevated: #191326; --card: #221933; --border: rgba(242, 181, 212, 0.2); --text: #f8f2fc; --text-muted: #cbb7de; --accent: #e0b3ff; --accent-strong: #c084fc; --accent-pink: #ffacc7; --accent-gold: #f5e1c0; --accent-ink: #190f24; }
+    [data-theme="twilight"] { --bg: #141625; --bg-elevated: #1c1f33; --card: #232740; --border: rgba(165, 180, 252, 0.2); --text: #eef0fa; --text-muted: #aeb6d8; --accent: #a5b4fc; --accent-strong: #818cf8; --accent-pink: #f0abfc; --accent-gold: #fde68a; --accent-ink: #13162b; }
+    [data-theme="midnight"] { --bg: #14100d; --bg-elevated: #1d1713; --card: #261f1a; --border: rgba(230, 213, 184, 0.18); --text: #f6efe9; --text-muted: #c2b2a5; --accent: #e6d5b8; --accent-strong: #d4a373; --accent-pink: #e2b6b3; --accent-gold: #f3e5ab; --accent-ink: #1b1410; }
+    [data-theme="daylight"] { --bg: #f6f2fa; --bg-elevated: #ffffff; --card: #ffffff; --border: rgba(114, 92, 145, 0.18); --text: #271f33; --text-muted: #6c5b80; --accent: #7c5ca8; --accent-strong: #6d4c9f; --accent-pink: #c96a95; --accent-gold: #a67c52; --accent-ink: #ffffff; --shadow: 0 12px 30px rgba(68, 45, 99, 0.08); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, rgba(167, 139, 250, 0.11), transparent 42%),
+                  radial-gradient(circle at bottom left, rgba(242, 181, 212, 0.08), transparent 40%), var(--bg);
+      color: var(--text); min-height: 100vh; padding-top: var(--header-h); padding-bottom: calc(var(--nav-h) + 28px);
+      line-height: 1.55; -webkit-tap-highlight-color: transparent;
+    }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .romantic { font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif; }
+    .hidden { display: none !important; pointer-events: none !important; visibility: hidden !important; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+      background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 40;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .avatar-btn { position: relative; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--accent); flex-shrink: 0; }
+    .avatar-btn .avatar-fallback, .avatar-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent-strong), var(--accent-pink)); color: var(--accent-ink); font-weight: 700; }
+    .avatar-dot { position: absolute; bottom: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent-pink); border: 2px solid var(--bg-elevated); }
+    .brand-title { font-size: 1.35rem; font-weight: 600; line-height: 1.05; }
+    .brand-title em { font-style: italic; color: var(--accent); }
+    .brand-sub { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: inline-flex; align-items: center; justify-content: center; }
+
+    main { max-width: 980px; margin: 0 auto; padding: 20px 16px 32px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h); background: var(--bg-elevated); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; padding: 6px 8px; z-index: 40; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 100%; border-radius: 14px; color: var(--text-muted); font-size: 0.68rem; }
+    .nav-item.active { background: rgba(201, 177, 227, 0.2); color: var(--text); font-weight: 600; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; border: 1px solid transparent; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-pink)); color: #1a1224; }
+    .btn-secondary { background: var(--bg-elevated); border-color: var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; }
+    .btn-danger { background: rgba(242, 132, 130, 0.14); border-color: rgba(242, 132, 130, 0.35); color: var(--danger); }
+
+    .welcome-banner { position: relative; background: var(--card); border: 1px solid var(--accent); border-radius: var(--radius); padding: 18px 44px 18px 20px; margin-bottom: 18px; }
+    .welcome-banner p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.08rem; }
+    .welcome-close { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, 0.25); }
+    .hero { text-align: center; padding: 30px 20px; margin-bottom: 20px; }
+    .hero-eyebrow { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    .hero-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.45rem, 4vw, 2.2rem); max-width: 680px; margin: 0 auto 22px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 20px; }
+    .bento-item { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: #191522; min-height: 180px; }
+    .bento-item.large { grid-column: span 7; min-height: 260px; }
+    .bento-item.small { grid-column: span 5; min-height: 124px; }
+    .bento-item.wide { grid-column: span 12; min-height: 165px; }
+    .bento-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bento-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15, 13, 20, 0.85), transparent 65%); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; color: #f6f2fa; }
+    @media (max-width: 640px) { .bento-item.large, .bento-item.small { grid-column: span 12; min-height: 180px; } }
+
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .section-head h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 500; }
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-elevated); font-size: 0.88rem; }
+    .az-bar, .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .az-btn { padding: 4px 9px; border-radius: 8px; font-size: 0.74rem; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted); }
+    .az-btn.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted); }
+    .chip.active { border-color: var(--accent); color: var(--text); font-weight: 600; }
+
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .book-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .book-cover { height: 140px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; background: linear-gradient(145deg, #2b213a, #191522); color: #f6f2fa; }
+    .book-cover .badge-rm { position: absolute; top: 10px; right: 10px; font-size: 0.65rem; background: rgba(15, 13, 20, 0.72); color: var(--accent-pink); padding: 3px 8px; border-radius: 999px; }
+    .book-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .book-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .book-stats { font-size: 0.74rem; color: var(--accent-gold); }
+    .book-actions { display: flex; gap: 8px; margin-top: auto; }
+
+    .profile-card { padding: 0; overflow: hidden; }
+    .profile-banner { position: relative; height: 180px; background: linear-gradient(135deg, #2b1e3d, #191423 55%, #3a2338); background-size: cover; background-position: center; }
+    .banner-btn { position: absolute; top: 12px; right: 12px; background: rgba(15, 13, 20, 0.72); color: #f6f2fa; border-radius: 999px; padding: 6px 12px; font-size: 0.76rem; }
+    .profile-body { padding: 0 20px 20px; }
+    .profile-identity-row { display: flex; align-items: flex-end; gap: 14px; margin-top: -42px; margin-bottom: 12px; flex-wrap: wrap; }
+    .profile-avatar-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+    .profile-avatar-wrap .avatar-fallback, .profile-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--card); display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent-strong), var(--accent-pink)); color: var(--accent-ink); font-size: 2rem; font-weight: 700; }
+    .cam-btn { position: absolute; bottom: 2px; right: 2px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--card); display: flex; align-items: center; justify-content: center; }
+    .name-edit-row { display: flex; align-items: center; gap: 8px; }
+    .profile-name { font-family: 'Playfair Display', serif; font-size: 1.55rem; }
+    .pencil-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--accent); }
+    .profile-counts, .theme-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .count-pill, .swatch { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elevated); font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; }
+    .swatch.active { border-color: var(--accent); font-weight: 600; }
+    .swatch-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .tab-btn { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: var(--text-muted); }
+    .tab-btn.active { background: rgba(201, 177, 227, 0.2); color: var(--text); font-weight: 600; }
+
+    .reader-toolbar, .feed-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .reader-surface { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; min-height: 280px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.75; }
+    .progress-track { height: 6px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-pink)); }
+
+    .list-stack { display: flex; flex-direction: column; gap: 12px; }
+    .feed-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .user-mini { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .mini-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--accent-strong), var(--accent-pink)); color: var(--accent-ink); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .quote-block { border-left: 3px solid var(--accent-pink); padding: 6px 12px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.12rem; margin: 6px 0; }
+    .status-badge { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; background: rgba(167, 139, 250, 0.16); color: var(--accent); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 6, 12, 0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .toast { position: fixed; bottom: calc(var(--nav-h) + 14px); left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; z-index: 80; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="avatar-btn" data-action="go-view" data-view="profile" aria-label="Abrir mi perfil">
+        <span id="header-avatar-inner" class="avatar-fallback">L</span>
+        <span class="avatar-dot"></span>
+      </button>
+      <div>
+        <div class="brand-title serif">BORAH <em>Library</em></div>
+        <div class="brand-sub">Refugio Nocturno</div>
+      </div>
+    </div>
+    <button class="icon-btn" data-action="open-admin" title="Panel Admin" aria-label="Panel Admin">🔒</button>
+  </header>
+
+  <main>
+    <section id="view-home" class="view">
+      <div id="welcome-banner" class="welcome-banner hidden">
+        <button class="welcome-close" data-action="dismiss-welcome">✕</button>
+        <p>Bienvenida/o a nuestro espacio de lectura, ARMY. 𖹭<br>Disfruta, descubre y comparte con otras personas de la comunidad.</p>
+      </div>
+      <div class="card hero">
+        <div class="hero-eyebrow">Refugio Literario Nocturno</div>
+        <h1 class="hero-quote">Cada libro descubierto, nos acerca un poco más al conocimiento. 𖹭<br>¿Qué leeremos hoy?</h1>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-action="filter-namjoon">✦ Recomendados por Namjoon</button>
+          <button class="btn btn-secondary" data-action="toggle-featured">★ Lecturas destacadas</button>
+          <button class="btn btn-secondary" data-action="go-view" data-view="library">Explorar Biblioteca</button>
+        </div>
+      </div>
+      <div id="featured-drawer" class="card hidden" style="margin-bottom:18px;">
+        <div class="section-head"><h2>Lecturas destacadas</h2><button class="btn btn-secondary btn-sm" data-action="toggle-featured">Cerrar</button></div>
+        <div id="featured-grid" class="books-grid"></div>
+      </div>
+      <div class="bento">
+        <div class="bento-item large"><img src="113174.jpg" alt="Lectura nocturna" onerror="this.style.display='none'"><div class="bento-overlay"><small>Noches de páginas</small><span>Magic Shop &amp; clásicos para leer despacio</span></div></div>
+        <div class="bento-item small"><img src="113175.jpg" alt="Café y audífonos" onerror="this.style.display='none'"><div class="bento-overlay"><small>Ambiente</small><span>Té tibio, audífonos y silencio</span></div></div>
+        <div class="bento-item wide"><img src="113176.jpg" alt="Life Goes On" onerror="this.style.display='none'"><div class="bento-overlay"><small>Comunidad</small><span>Historias que nos acompañan</span></div></div>
+      </div>
+    </section>
+
+    <section id="view-library" class="view hidden">
+      <div class="section-head"><h2>Biblioteca</h2><span id="library-count" class="book-meta"></span></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="controls-grid">
+          <input type="text" id="lib-search" placeholder="Buscar título, autor o género...">
+          <select id="lib-sort">
+            <option value="title-asc">Ordenar: Título A–Z</option>
+            <option value="title-desc">Ordenar: Título Z–A</option>
+            <option value="author-asc">Ordenar: Autor A–Z</option>
+            <option value="genre-asc">Ordenar: Género A–Z</option>
+            <option value="reads-desc">Más leídos</option>
+            <option value="downloads-desc">Más descargados</option>
+          </select>
+          <select id="lib-author"><option value="">Todos los autores</option></select>
+          <select id="lib-genre"><option value="">Todos los géneros</option></select>
+        </div>
+        <div id="az-bar" class="az-bar"></div>
+        <div class="chip-row">
+          <button id="chip-rm" class="chip" data-action="toggle-rm-chip">✦ Recomendados por Namjoon</button>
+          <button class="chip" data-action="clear-filters">Limpiar filtros</button>
+        </div>
+      </div>
+      <div id="library-grid" class="books-grid"></div>
+    </section>
+
+    <section id="view-reader" class="view hidden">
+      <div class="section-head">
+        <h2>Lector integrado</h2>
+        <label class="btn btn-secondary btn-sm">Cargar archivo (.txt / .md / .pdf / .epub)<input type="file" id="reader-file-input" accept=".txt,.md,.pdf,.epub" class="hidden"></label>
+      </div>
+      <div class="card">
+        <div class="reader-toolbar">
+          <div><strong id="reader-book-title" class="romantic" style="font-size:1.2rem;">Selecciona un libro</strong><div id="reader-book-author" class="book-meta"></div></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-secondary btn-sm" data-action="font-dec">A-</button>
+            <button class="btn btn-secondary btn-sm" data-action="font-inc">A+</button>
+            <button class="btn btn-primary btn-sm" data-action="open-quote-modal">Subrayar cita</button>
+          </div>
+        </div>
+        <div class="progress-track"><div id="reader-progress-fill" class="progress-fill" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;"><span id="reader-page-label">Página 1 / 1</span><span id="reader-pct-label">0% leído</span></div>
+        <div id="reader-surface" class="reader-surface"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;">
+          <button class="btn btn-secondary btn-sm" data-action="reader-prev">← Anterior</button>
+          <button class="btn btn-secondary btn-sm" data-action="reader-next">Siguiente →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-requests" class="view hidden">
+      <div class="section-head"><h2>Pedidos de libros</h2></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="controls-grid">
+          <input type="text" id="req-title" placeholder="Título del libro">
+          <input type="text" id="req-author" placeholder="Autor/a">
+          <input type="text" id="req-note" placeholder="Nota o idioma (opcional)">
+        </div>
+        <button class="btn btn-primary btn-sm" data-action="submit-request">Enviar pedido</button>
+      </div>
+      <div id="requests-list" class="list-stack"></div>
+    </section>
+
+    <section id="view-friends" class="view hidden">
+      <div class="section-head"><h2>Amigos y Comunidad</h2></div>
+      <div class="chip-row">
+        <button class="chip active" data-scope="all" data-action="set-social-scope">Todos</button>
+        <button class="chip" data-scope="friends" data-action="set-social-scope">Solo mis amigos</button>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="book-meta" style="margin-bottom:10px;">Lectores de la comunidad</div>
+        <div id="users-list" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+      </div>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="reviews" data-action="set-social-tab">Reseñas</button>
+          <button class="tab-btn" data-tab="quotes" data-action="set-social-tab">Citas</button>
+          <button class="tab-btn" data-tab="requests" data-action="set-social-tab">Pedidos</button>
+        </div>
+        <div id="social-feed" class="list-stack"></div>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view hidden">
+      <div class="card profile-card" style="margin-bottom:16px;">
+        <div id="profile-banner" class="profile-banner">
+          <label class="banner-btn">🖼 Cambiar banner<input type="file" id="banner-input" accept="image/*" class="hidden"></label>
+        </div>
+        <div class="profile-body">
+          <div class="profile-identity-row">
+            <div class="profile-avatar-wrap">
+              <div id="profile-avatar-inner" class="avatar-fallback">L</div>
+              <label class="cam-btn">📷<input type="file" id="avatar-input" accept="image/*" class="hidden"></label>
+            </div>
+            <div class="profile-name-block">
+              <div class="name-edit-row">
+                <h2 id="profile-display-name" class="profile-name">Lector Nocturno</h2>
+                <button class="pencil-btn" data-action="open-edit-profile" title="Editar nombre y usuario">✎</button>
+              </div>
+              <div id="profile-handle-line" class="book-meta">@lector_borah • Romance</div>
+            </div>
+          </div>
+          <p id="profile-bio-text" style="margin:10px 0 12px;"></p>
+          <button class="btn btn-secondary btn-sm" data-action="share-x">𝕏 Compartir lectura en X</button>
+          <div class="profile-counts">
+            <button class="count-pill" data-action="set-profile-tab" data-tab="friends"><strong id="count-friends">1</strong> amigos lectores</button>
+            <button class="count-pill" data-action="set-profile-tab" data-tab="quotes"><strong id="count-quotes">0</strong> citas</button>
+            <button class="count-pill" data-action="set-profile-tab" data-tab="reviews"><strong id="count-reviews">0</strong> reseñas</button>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div class="book-meta">Paleta de color</div>
+            <div id="theme-swatches" class="theme-swatches"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-ptab="quotes" data-action="set-profile-tab">Mis citas</button>
+          <button class="tab-btn" data-ptab="reviews" data-action="set-profile-tab">Mis reseñas</button>
+          <button class="tab-btn" data-ptab="friends" data-action="set-profile-tab">Mis amigos</button>
+        </div>
+        <div id="profile-tab-content" class="list-stack"></div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view hidden">
+      <div class="section-head"><h2>Panel Admin</h2><button class="btn btn-secondary btn-sm" data-action="test-welcome">Probar bienvenida</button></div>
+      <div class="card" style="margin-bottom:16px;"><div id="admin-stats" class="profile-counts" style="margin:0;"></div></div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3 class="romantic" style="margin-bottom:10px;">Agregar nuevo libro</h3>
+        <div class="controls-grid">
+          <input type="text" id="adm-title" placeholder="Título">
+          <input type="text" id="adm-author" placeholder="Autor/a">
+          <input type="text" id="adm-genre" placeholder="Género">
+          <input type="url" id="adm-link" placeholder="Enlace EPUB/PDF (Drive, etc.)">
+        </div>
+        <div class="form-group"><textarea id="adm-synopsis" rows="2" placeholder="Sinopsis breve"></textarea></div>
+        <div class="chip-row">
+          <label class="chip"><input type="checkbox" id="adm-rm"> Recomendado por Namjoon</label>
+          <label class="chip"><input type="checkbox" id="adm-feat"> Lectura destacada</label>
+        </div>
+        <button class="btn btn-primary btn-sm" data-action="admin-add-book">Publicar libro</button>
+      </div>
+      <div class="card"><div id="admin-books-list" class="list-stack"></div></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-action="go-view" data-view="home"><span>⌂</span><span>Inicio</span></button>
+    <button class="nav-item" data-action="go-view" data-view="library"><span>▤</span><span>Libros</span></button>
+    <button class="nav-item" data-action="go-view" data-view="reader"><span>◫</span><span>Lector</span></button>
+    <button class="nav-item" data-action="go-view" data-view="requests"><span>✉</span><span>Pedidos</span></button>
+    <button class="nav-item" data-action="go-view" data-view="friends"><span>♡</span><span>Amigos</span></button>
+    <button class="nav-item" data-action="go-view" data-view="profile"><span>◉</span><span>Perfil</span></button>
+  </nav>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" data-action="backdrop-close">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 id="modal-title" class="romantic"></h3><button class="icon-btn" data-action="close-modal">✕</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const mem = {};
+      const store = {
+        get(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return k in mem ? mem[k] : fb; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { mem[k] = v; } }
+      };
+      const THEMES = [
+        { id: "obsidian", name: "Obsidiana", color: "#c9b1e3" },
+        { id: "magic", name: "Magic Shop", color: "#ffacc7" },
+        { id: "twilight", name: "Lila Crepúsculo", color: "#818cf8" },
+        { id: "midnight", name: "Café Medianoche", color: "#d4a373" },
+        { id: "daylight", name: "Luz Suave", color: "#f6f2fa" }
+      ];
+      const DEFAULT_BOOKS = [
+        { id: "b1", title: "Almendra", author: "Won-pyung Sohn", genre: "Ficción contemporánea", rm: true, featured: true, reads: 148, downloads: 92, link: "", synopsis: "Yunjae aprende a sentir el mundo a través de los libros.", pages: ["Esta historia trata, en pocas palabras, sobre cómo un monstruo conoce a otro monstruo.", "Las palabras escritas en papel guardan el calor que a veces nos cuesta pronunciar."] },
+        { id: "b2", title: "Demian", author: "Hermann Hesse", genre: "Clásico", rm: true, featured: true, reads: 214, downloads: 163, link: "", synopsis: "Un viaje de autoconocimiento entre dos mundos.", pages: ["El pájaro rompe el cascarón. El huevo es el mundo.", "No deseaba más que intentar vivir lo que tendía a brotar espontáneamente de mí."] },
+        { id: "b3", title: "El extranjero", author: "Albert Camus", genre: "Filosofía", rm: true, featured: false, reads: 112, downloads: 74, link: "", synopsis: "Novela breve sobre el absurdo y la condición humana.", pages: ["En medio del invierno descubrí que había dentro de mí un verano invencible."] },
+        { id: "b4", title: "Kafka en la orilla", author: "Haruki Murakami", genre: "Realismo mágico", rm: true, featured: false, reads: 131, downloads: 88, link: "", synopsis: "Dos destinos paralelos en torno a una biblioteca.", pages: ["Cuando la tormenta haya terminado, no recordarás cómo lograste sobrevivir."] },
+        { id: "b5", title: "Orgullo y prejuicio", author: "Jane Austen", genre: "Romance", rm: false, featured: true, reads: 189, downloads: 141, link: "", synopsis: "Elizabeth Bennet y Mr. Darcy.", pages: ["En vano he luchado. No quiero hacerlo más."] }
+      ];
+      const DEFAULT_USERS = [
+        { id: "borah", name: "BORAH Library", handle: "@borah_library", bio: "Cuenta oficial de la comunidad lectora. 𖹭", genre: "Literatura", twitter: "borah_library", avatar: "" },
+        { id: "u2", name: "Luna & Tinta", handle: "@luna_tinta", bio: "Subrayo frases a medianoche.", genre: "Romance", twitter: "luna_tinta", avatar: "" },
+        { id: "u3", name: "Noche de Páginas", handle: "@noche_paginas", bio: "Clásicos y poesía.", genre: "Clásico", twitter: "", avatar: "" }
+      ];
+      const state = {
+        view: "home",
+        theme: store.get("borah_theme", "obsidian"),
+        user: store.get("borah_user", { id: "me", name: "Lector Nocturno", handle: "@lector_borah", bio: "Amante de las historias que se leen mejor de noche con música bajita.", genre: "Romance", twitter: "", avatar: "", banner: "" }),
+        following: store.get("borah_following", ["borah"]),
+        books: store.get("borah_books", DEFAULT_BOOKS),
+        quotes: store.get("borah_quotes", [{ id: "q1", userId: "borah", bookTitle: "Demian", text: "El pájaro rompe el cascarón. El huevo es el mundo.", comment: "Imprescindible." }]),
+        reviews: store.get("borah_reviews", [{ id: "r1", userId: "u2", bookTitle: "Almendra", rating: 5, text: "Tierna y directa." }]),
+        requests: store.get("borah_requests", [{ id: "req1", userId: "u2", title: "Antes de que se enfríe el café", author: "Toshikazu Kawaguchi", note: "En español", status: "En espera" }]),
+        reader: { bookId: "b1", page: 0, fontSize: 19, customPages: null, customTitle: "", customAuthor: "" },
+        filters: { search: "", sort: "title-asc", author: "", genre: "", letter: "", rmOnly: false },
+        socialScope: "all", socialTab: "reviews", profileTab: "quotes", featuredOpen: false
+      };
+      if (!state.following.includes("borah")) state.following.push("borah");
+
+      const save = () => {
+        store.set("borah_theme", state.theme); store.set("borah_user", state.user); store.set("borah_following", state.following);
+        store.set("borah_books", state.books); store.set("borah_quotes", state.quotes); store.set("borah_reviews", state.reviews); store.set("borah_requests", state.requests);
+      };
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const toast = (m) => { const el = document.getElementById("toast"); el.textContent = m; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2200); };
+      const getUser = (id) => id === "me" ? state.user : (DEFAULT_USERS.find((u) => u.id === id) || DEFAULT_USERS[0]);
+      const av = (u) => u.avatar ? `<img src="${u.avatar}" alt="${esc(u.name)}">` : esc((u.name || "L").charAt(0).toUpperCase());
+      const openModal = (t, h) => { document.getElementById("modal-title").textContent = t; document.getElementById("modal-body").innerHTML = h; document.getElementById("modal-backdrop").classList.remove("hidden"); };
+      const closeModal = () => document.getElementById("modal-backdrop").classList.add("hidden");
+
+      const goView = (v) => {
+        state.view = v;
+        document.querySelectorAll(".view").forEach((s) => s.classList.toggle("hidden", s.id !== "view-" + v));
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+        render();
+      };
+
+      const renderBook = (b) => `<article class="book-card"><div class="book-cover">${b.rm ? '<span class="badge-rm">✦ RM</span>' : ""}<div>${esc(b.title)}</div><div class="book-meta">${esc(b.author)}</div></div><div class="book-body"><div class="book-meta">${esc(b.genre)}</div><div class="book-stats">👁 ${b.reads || 0} lecturas · ↓ ${b.downloads || 0} descargas</div><div class="book-actions"><button class="btn btn-primary btn-sm" data-action="read-book" data-id="${b.id}">Leer</button><button class="btn btn-secondary btn-sm" data-action="download-book" data-id="${b.id}">Descargar</button><button class="btn btn-secondary btn-sm" data-action="info-book" data-id="${b.id}">+</button></div></div></article>`;
+
+      const render = () => {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.getElementById("theme-swatches").innerHTML = THEMES.map((t) => `<button class="swatch ${state.theme === t.id ? "active" : ""}" data-action="set-theme" data-theme="${t.id}"><span class="swatch-dot" style="background:${t.color}"></span>${t.name}</button>`).join("");
+        document.getElementById("featured-drawer").classList.toggle("hidden", !state.featuredOpen);
+        document.getElementById("featured-grid").innerHTML = state.books.filter((b) => b.featured).map(renderBook).join("");
+
+        document.getElementById("header-avatar-inner").innerHTML = av(state.user);
+        document.getElementById("profile-avatar-inner").innerHTML = av(state.user);
+        document.getElementById("profile-display-name").textContent = state.user.name;
+        document.getElementById("profile-handle-line").textContent = `${state.user.handle} • ${state.user.genre}`;
+        document.getElementById("profile-bio-text").textContent = state.user.bio;
+        document.getElementById("profile-banner").style.backgroundImage = state.user.banner ? `url('${state.user.banner}')` : "";
+        document.getElementById("count-friends").textContent = state.following.length;
+        document.getElementById("count-quotes").textContent = state.quotes.filter((q) => q.userId === "me").length;
+        document.getElementById("count-reviews").textContent = state.reviews.filter((r) => r.userId === "me").length;
+
+        const pBox = document.getElementById("profile-tab-content");
+        document.querySelectorAll("[data-ptab]").forEach((b) => b.classList.toggle("active", b.dataset.ptab === state.profileTab));
+        if (state.profileTab === "quotes") pBox.innerHTML = state.quotes.filter((q) => q.userId === "me").map((q) => `<div class="feed-card"><div class="book-meta">${esc(q.bookTitle)}</div><div class="quote-block">“${esc(q.text)}”</div></div>`).join("") || `<div class="book-meta">Sin citas aún.</div>`;
+        else if (state.profileTab === "reviews") pBox.innerHTML = state.reviews.filter((r) => r.userId === "me").map((r) => `<div class="feed-card"><strong>${esc(r.bookTitle)}</strong><p>${esc(r.text)}</p></div>`).join("") || `<div class="book-meta">Sin reseñas aún.</div>`;
+        else pBox.innerHTML = state.following.map((id) => { const u = getUser(id); return `<div class="feed-card"><button class="user-mini" data-action="open-user" data-id="${u.id}"><span class="mini-avatar">${av(u)}</span><span><strong>${esc(u.name)}</strong><br><small class="book-meta">${esc(u.handle)}</small></span></button></div>`; }).join("");
+
+        if (state.view === "library") {
+          const authors = [...new Set(state.books.map((b) => b.author))].sort();
+          const genres = [...new Set(state.books.map((b) => b.genre))].sort();
+          document.getElementById("lib-author").innerHTML = `<option value="">Todos los autores</option>` + authors.map((a) => `<option value="${esc(a)}" ${state.filters.author === a ? "selected" : ""}>${esc(a)}</option>`).join("");
+          document.getElementById("lib-genre").innerHTML = `<option value="">Todos los géneros</option>` + genres.map((g) => `<option value="${esc(g)}" ${state.filters.genre === g ? "selected" : ""}>${esc(g)}</option>`).join("");
+          document.getElementById("az-bar").innerHTML = ["", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")].map((l) => `<button class="az-btn ${state.filters.letter === l ? "active" : ""}" data-action="set-letter" data-letter="${l}">${l || "Todas"}</button>`).join("");
+          document.getElementById("chip-rm").classList.toggle("active", state.filters.rmOnly);
+          const list = state.books.filter((b) => {
+            const q = state.filters.search.toLowerCase();
+            return (!q || (b.title + b.author + b.genre).toLowerCase().includes(q)) && (!state.filters.author || b.author === state.filters.author) && (!state.filters.genre || b.genre === state.filters.genre) && (!state.filters.letter || b.title.toUpperCase().startsWith(state.filters.letter)) && (!state.filters.rmOnly || b.rm);
+          }).sort((a, b) => state.filters.sort === "title-desc" ? b.title.localeCompare(a.title) : state.filters.sort === "author-asc" ? a.author.localeCompare(b.author) : state.filters.sort === "genre-asc" ? a.genre.localeCompare(b.genre) : state.filters.sort === "reads-desc" ? (b.reads || 0) - (a.reads || 0) : state.filters.sort === "downloads-desc" ? (b.downloads || 0) - (a.downloads || 0) : a.title.localeCompare(b.title));
+          document.getElementById("library-count").textContent = `${list.length} libro(s)`;
+          document.getElementById("library-grid").innerHTML = list.map(renderBook).join("") || `<div class="card book-meta">Sin resultados.</div>`;
+        }
+        if (state.view === "reader") {
+          const b = state.books.find((x) => x.id === state.reader.bookId) || state.books[0];
+          const pages = state.reader.customPages || b.pages;
+          const idx = Math.max(0, Math.min(state.reader.page, pages.length - 1));
+          const pct = Math.round(((idx + 1) / pages.length) * 100);
+          document.getElementById("reader-book-title").textContent = state.reader.customTitle || b.title;
+          document.getElementById("reader-book-author").textContent = state.reader.customAuthor || b.author;
+          document.getElementById("reader-page-label").textContent = `Página ${idx + 1} / ${pages.length}`;
+          document.getElementById("reader-pct-label").textContent = `${pct}% leído`;
+          document.getElementById("reader-progress-fill").style.width = `${pct}%`;
+          const surf = document.getElementById("reader-surface");
+          surf.style.fontSize = `${state.reader.fontSize}px`;
+          surf.innerHTML = pages[idx].split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("");
+        }
+        if (state.view === "requests") {
+          document.getElementById("requests-list").innerHTML = state.requests.map((r) => `<div class="card"><div class="feed-head"><strong>${esc(r.title)}</strong><span class="status-badge">${esc(r.status)}</span></div><div class="book-meta">${esc(r.author)}</div></div>`).join("");
+        }
+        if (state.view === "friends") {
+          document.getElementById("users-list").innerHTML = DEFAULT_USERS.map((u) => `<button class="chip" data-action="open-user" data-id="${u.id}">${esc(u.name)}</button>`).join("");
+          document.querySelectorAll("[data-scope]").forEach((b) => b.classList.toggle("active", b.dataset.scope === state.socialScope));
+          document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.socialTab));
+          const ok = (x) => state.socialScope === "all" || x.userId === "me" || state.following.includes(x.userId);
+          const feed = document.getElementById("social-feed");
+          if (state.socialTab === "reviews") feed.innerHTML = state.reviews.filter(ok).map((r) => `<div class="feed-card"><strong>${esc(getUser(r.userId).name)}</strong> · ${esc(r.bookTitle)}<p>${esc(r.text)}</p></div>`).join("");
+          else if (state.socialTab === "quotes") feed.innerHTML = state.quotes.filter(ok).map((q) => `<div class="feed-card"><strong>${esc(getUser(q.userId).name)}</strong><div class="quote-block">“${esc(q.text)}”</div></div>`).join("");
+          else feed.innerHTML = state.requests.filter(ok).map((r) => `<div class="feed-card"><strong>${esc(r.title)}</strong> · ${esc(r.author)}</div>`).join("");
+        }
+        if (state.view === "admin") {
+          document.getElementById("admin-stats").innerHTML = `<span class="count-pill"><strong>${state.books.length}</strong> libros</span>`;
+          document.getElementById("admin-books-list").innerHTML = state.books.map((b) => `<div class="feed-card feed-head"><div><strong>${esc(b.title)}</strong><div class="book-meta">${esc(b.author)}</div></div><button class="btn btn-danger btn-sm" data-action="admin-del-book" data-id="${b.id}">Eliminar</button></div>`).join("");
+        }
+      };
+
+      if (!store.get("borah_seen_welcome", false)) {
+        document.getElementById("welcome-banner").classList.remove("hidden");
+        store.set("borah_seen_welcome", true);
+      }
+
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-action]");
+        if (!el) return;
+        const a = el.dataset.action;
+        if (a === "go-view") goView(el.dataset.view);
+        else if (a === "dismiss-welcome") document.getElementById("welcome-banner").classList.add("hidden");
+        else if (a === "test-welcome") { store.set("borah_seen_welcome", false); goView("home"); document.getElementById("welcome-banner").classList.remove("hidden"); }
+        else if (a === "toggle-featured") { state.featuredOpen = !state.featuredOpen; render(); }
+        else if (a === "filter-namjoon") { state.filters.rmOnly = true; goView("library"); }
+        else if (a === "toggle-rm-chip") { state.filters.rmOnly = !state.filters.rmOnly; render(); }
+        else if (a === "clear-filters") { state.filters = { search: "", sort: "title-asc", author: "", genre: "", letter: "", rmOnly: false }; document.getElementById("lib-search").value = ""; render(); }
+        else if (a === "set-letter") { state.filters.letter = el.dataset.letter; render(); }
+        else if (a === "set-theme") { state.theme = el.dataset.theme; save(); render(); }
+        else if (a === "set-profile-tab") { state.profileTab = el.dataset.tab || el.dataset.ptab; render(); }
+        else if (a === "set-social-scope") { state.socialScope = el.dataset.scope; render(); }
+        else if (a === "set-social-tab") { state.socialTab = el.dataset.tab; render(); }
+        else if (a === "close-modal" || (a === "backdrop-close" && e.target.id === "modal-backdrop")) closeModal();
+        else if (a === "read-book") { const b = state.books.find((x) => x.id === el.dataset.id); if (b) { b.reads = (b.reads || 0) + 1; state.reader.bookId = b.id; state.reader.page = 0; state.reader.customPages = null; save(); closeModal(); goView("reader"); } }
+        else if (a === "download-book") { const b = state.books.find((x) => x.id === el.dataset.id); if (b) { b.downloads = (b.downloads || 0) + 1; save(); render(); if (b.link) window.open(b.link, "_blank"); else toast("Descarga registrada"); } }
+        else if (a === "info-book") { const b = state.books.find((x) => x.id === el.dataset.id); if (b) openModal(b.title, `<p class="book-meta">${esc(b.author)} · ${esc(b.genre)}</p><p style="margin:10px 0;">${esc(b.synopsis)}</p><button class="btn btn-primary btn-sm" data-action="read-book" data-id="${b.id}">Leer</button>`); }
+        else if (a === "font-inc") { state.reader.fontSize = Math.min(28, state.reader.fontSize + 2); render(); }
+        else if (a === "font-dec") { state.reader.fontSize = Math.max(14, state.reader.fontSize - 2); render(); }
+        else if (a === "reader-prev") { state.reader.page = Math.max(0, state.reader.page - 1); render(); }
+        else if (a === "reader-next") { const b = state.books.find((x) => x.id === state.reader.bookId); state.reader.page = Math.min((state.reader.customPages || b.pages).length - 1, state.reader.page + 1); render(); }
+        else if (a === "open-quote-modal") openModal("Subrayar cita", `<div class="form-group"><textarea id="q-text" rows="3" placeholder="Fragmento..."></textarea></div><button class="btn btn-primary btn-sm" data-action="save-quote">Guardar</button>`);
+        else if (a === "save-quote") { const t = document.getElementById("q-text").value.trim(); if (!t) return; const b = state.books.find((x) => x.id === state.reader.bookId); state.quotes.unshift({ id: "q" + Date.now(), userId: "me", bookTitle: b.title, text: t }); save(); closeModal(); render(); toast("Cita guardada"); }
+        else if (a === "open-edit-profile") openModal("Editar perfil", `<div class="form-group"><label>Nombre</label><input id="ed-name" value="${esc(state.user.name)}"></div><div class="form-group"><label>@usuario</label><input id="ed-handle" value="${esc(state.user.handle)}"></div><div class="form-group"><label>Bio</label><textarea id="ed-bio" rows="2">${esc(state.user.bio)}</textarea></div><button class="btn btn-primary btn-sm" data-action="save-profile">Guardar</button>`);
+        else if (a === "save-profile") { state.user.name = document.getElementById("ed-name").value.trim() || state.user.name; const h = document.getElementById("ed-handle").value.trim().replace(/[^a-zA-Z0-9_]/g, "").toLowerCase(); if (h) state.user.handle = "@" + h; state.user.bio = document.getElementById("ed-bio").value.trim(); save(); closeModal(); render(); toast("Perfil actualizado"); }
+        else if (a === "share-x") window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent("Leyendo en BORAH Library " + state.user.handle)}`, "_blank");
+        else if (a === "open-user") { const u = getUser(el.dataset.id); openModal(u.name, `<p class="book-meta">${esc(u.handle)} • ${esc(u.genre)}</p><p style="margin-top:8px;">${esc(u.bio)}</p>`); }
+        else if (a === "submit-request") { const t = document.getElementById("req-title").value.trim(); if (!t) return; state.requests.unshift({ id: "req" + Date.now(), userId: "me", title: t, author: document.getElementById("req-author").value.trim() || "Por confirmar", status: "En espera" }); save(); render(); toast("Pedido enviado"); }
+        else if (a === "open-admin") openModal("Acceso Admin", `<div class="form-group"><input type="password" id="adm-pass" placeholder="Contraseña"></div><button class="btn btn-primary btn-sm" data-action="check-admin">Entrar</button>`);
+        else if (a === "check-admin") { if (document.getElementById("adm-pass").value === "borah2026") { closeModal(); goView("admin"); } else toast("Clave incorrecta"); }
+        else if (a === "admin-add-book") { const t = document.getElementById("adm-title").value.trim(); const au = document.getElementById("adm-author").value.trim(); if (!t || !au) return; state.books.unshift({ id: "b" + Date.now(), title: t, author: au, genre: document.getElementById("adm-genre").value.trim() || "General", link: document.getElementById("adm-link").value.trim(), synopsis: document.getElementById("adm-synopsis").value.trim() || "Sin sinopsis.", rm: document.getElementById("adm-rm").checked, featured: document.getElementById("adm-feat").checked, reads: 0, downloads: 0, pages: ["Libro agregado a BORAH Library."] }); save(); render(); toast("Libro publicado"); }
+        else if (a === "admin-del-book") { state.books = state.books.filter((b) => b.id !== el.dataset.id); save(); render(); }
+      });
+
+      ["lib-search", "lib-sort", "lib-author", "lib-genre"].forEach((id) => document.getElementById(id).addEventListener("input", (e) => {
+        if (id === "lib-search") state.filters.search = e.target.value;
+        if (id === "lib-sort") state.filters.sort = e.target.value;
+        if (id === "lib-author") state.filters.author = e.target.value;
+        if (id === "lib-genre") state.filters.genre = e.target.value;
+        render();
+      }));
+
+      const bindImg = (id, f) => document.getElementById(id).addEventListener("change", (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { state.user[f] = r.result; save(); render(); }; r.readAsDataURL(file); });
+      bindImg("avatar-input", "avatar"); bindImg("banner-input", "banner");
+
+      document.getElementById("reader-file-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const r = new FileReader(); r.onload = () => { const raw = String(r.result || ""); const pages = []; for (let i = 0; i < raw.length; i += 1400) pages.push(raw.slice(i, i + 1400)); state.reader.customPages = pages.length ? pages : ["Archivo cargado."]; state.reader.customTitle = file.name; state.reader.customAuthor = "Archivo local"; state.reader.page = 0; render(); };
+        r.readAsText(file);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
